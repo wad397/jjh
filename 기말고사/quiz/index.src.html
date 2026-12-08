@@ -51,6 +51,7 @@ main{max-width:680px;margin:0 auto;padding:20px max(4vw,14px) 48px}
 .exp{margin:16px 0 0;padding:14px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
 .exp strong{display:block;margin-bottom:4px}
 .exp .r{color:var(--ok)}.exp .w{color:var(--no)}
+.exp .ref{display:inline-block;margin-top:8px;padding:2px 8px;border-radius:6px;font-size:.88em;font-weight:600;border:1px solid var(--line)}
 .next{margin-top:14px;display:flex;justify-content:flex-end}
 .next button{min-width:140px}
 .score{font-size:clamp(40px,12vw,64px);font-weight:700;line-height:1.05;margin:4px 0}
@@ -94,6 +95,7 @@ h2{font-size:20px;margin:24px 0 10px}
 
 <script type="application/json" id="baseData">__BASE__</script>
 <script type="application/json" id="notesData">__NOTES__</script>
+<script type="application/json" id="refsData">__REFS__</script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -175,8 +177,17 @@ function render() {
     `<p class="sec">${esc(x.sec)}</p><p class="q">${run.i + 1}. ${esc(x.q)}</p>` +
     `<p class="hint">${ans.length === 2 ? '정답 2개를 고르세요. 두 번째를 고르면 채점돼요.' : '정답 1개를 고르세요.'}</p>` +
     `<div class="opts" role="group">${x.c.map((s, i) => `<button type="button" class="opt ${cls(i)}" data-opt="${i}" ${res ? 'disabled' : ''} aria-pressed="${picks.includes(i)}"><b>${N[i]}</b><span>${esc(s)}</span></button>`).join('')}</div>` +
-    (res ? `<div class="exp" aria-live="polite"><strong class="${res.ok ? 'r' : 'w'}">${res.ok ? '정답이에요' : '틀렸어요'} · 정답 ${ans.map(i => N[i]).join(' ')}</strong>${esc(x.e)}</div>
+    (res ? `<div class="exp" aria-live="polite"><strong class="${res.ok ? 'r' : 'w'}">${res.ok ? '정답이에요' : '틀렸어요'} · 정답 ${ans.map(i => N[i]).join(' ')}</strong>${expHtml(x)}</div>
       <div class="next"><button type="button" class="main" data-act="next">${run.i + 1 < run.list.length ? '다음 문제' : '결과 보기'}</button></div>` : '');
+}
+
+// 해설 끝 "→ 정리 2쪽 C1"을 떼어 한눈정리 위치 표시로 바꾼다. 저장된 문제에 없으면 문제 글로 찾아 붙인다.
+const REFS = JSON.parse(document.getElementById('refsData').textContent);
+function expHtml(x) {
+  const m = /\s*→ 정리 (.+)$/.exec(x.e);
+  const body = m ? x.e.slice(0, m.index) : x.e;
+  const ref = m ? m[1] : REFS[x.q];
+  return esc(body) + (ref ? `<br><span class="ref">한눈정리 PDF ${esc(ref)}</span>` : '');
 }
 
 function pick(i) {
