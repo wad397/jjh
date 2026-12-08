@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>체력 운동 기말 퀴즈</title>
+<meta name="claude:search" content="운동생리 기말고사 대비 퀴즈. 심폐체력과 근 체력 증진 운동 범위의 객관식 문제를 한 문제씩 풀고 바로 채점과 해설을 본다. 심박수 그래프 모양의 진행 막대, 틀린 문제 다시 풀기, 보기 섞기, 새 문제 만들기가 있다. 시험공부용 문제집, 플래시카드 퀴즈.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/* VOICE: 시험 전날 밤 친구와 돌려 푸는 문제집. 차분하고 빠르게.
+   IDEA: 운동 중 심박 모니터. 진행 막대가 심전도 선처럼 차오른다.
+   PICTURE: 문제 카드 자체가 그림. 위에 심전도 진행 막대.
+   COLOUR and TYPE: 짙은 청록 머리띠, 흰 바탕, 산호색 심박 강조. IBM Plex Sans KR.
+   LAYOUT: 한 열, 최대 680px. 폰에서는 보기 버튼이 화면 폭을 꽉 채운다. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1416);--ink:light-dark(#14201f,#e8efee);--soft:light-dark(#5b6b69,#9fb0ae);
+--line:light-dark(#dfe6e5,#24302f);--card:light-dark(#f5f8f7,#152020);--band:#0b3c49;--band-ink:#eaf6f4;
+--pulse:#ff5a5f;--ok:light-dark(#1a7f37,#3fb950);--ok-bg:light-dark(#e6f4ea,#12301c);--no:light-dark(#cf222e,#f85149);--no-bg:light-dark(#fdeaea,#3a1517);
+--pick:light-dark(#0b3c49,#7cc4d3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--pulse);outline-offset:2px}
+button.main{background:var(--band);color:var(--band-ink);border-color:var(--band);font-weight:600}
+header{background:var(--band);color:var(--band-ink);padding:18px max(5vw,16px) 16px}
+.top{max-width:680px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(20px,5vw,26px);line-height:1.15;margin:0;font-weight:700}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button{background:transparent;color:var(--band-ink);border-color:#ffffff55;font-size:14px}
+.ecg{max-width:680px;margin:14px auto 0;position:relative;height:34px}
+.ecg div{position:absolute;inset:0;background-repeat:repeat-x;background-size:68px 34px}
+.ecg .base{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 34'%3E%3Cpath d='M0 20h20l4-6 4 6h4l3 10 5-28 4 18h4l4-4 4 4h12' fill='none' stroke='%23ffffff40' stroke-width='2'/%3E%3C/svg%3E")}
+.ecg .fill{right:auto;width:0;overflow:hidden;transition:width .4s ease;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 34'%3E%3Cpath d='M0 20h20l4-6 4 6h4l3 10 5-28 4 18h4l4-4 4 4h12' fill='none' stroke='%23ff5a5f' stroke-width='2.4'/%3E%3C/svg%3E")}
+@media(prefers-reduced-motion:reduce){.ecg .fill{transition:none}}
+.stat{max-width:680px;margin:6px auto 0;display:flex;justify-content:space-between;font-size:14px;opacity:.92;gap:8px;flex-wrap:wrap}
+main{max-width:680px;margin:0 auto;padding:20px max(4vw,14px) 48px}
+.note{border:1px solid var(--line);border-left:4px solid var(--pulse);background:var(--card);border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.sec{font-size:13px;color:var(--soft);margin:0 0 6px}
+.q{font-size:clamp(17px,4.4vw,20px);line-height:1.5;font-weight:600;margin:0 0 6px;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+.hint{font-size:14px;color:var(--soft);margin:0 0 14px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:start;width:100%;min-height:52px;padding:12px 14px;font-size:16px;line-height:1.45;background:var(--bg);word-break:keep-all;overflow-wrap:anywhere}
+.opt b{flex:none;width:1.6em;font-weight:600;color:var(--soft)}
+.opt.sel{border-color:var(--pick);box-shadow:inset 0 0 0 2px var(--pick)}
+.opt.ok{background:var(--ok-bg);border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}
+.opt.no{background:var(--no-bg);border-color:var(--no);box-shadow:inset 0 0 0 2px var(--no)}
+.opt[disabled]{cursor:default;opacity:1}
+.exp{margin:16px 0 0;padding:14px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.exp strong{display:block;margin-bottom:4px}
+.exp .r{color:var(--ok)}.exp .w{color:var(--no)}
+.next{margin-top:14px;display:flex;justify-content:flex-end}
+.next button{min-width:140px}
+.score{font-size:clamp(40px,12vw,64px);font-weight:700;line-height:1.05;margin:4px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.row button{flex:1 1 160px}
+.wrong{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.wrong li{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--card)}
+.wrong .a{color:var(--ok);font-size:14px;margin-top:4px}
+h2{font-size:20px;margin:24px 0 10px}
+.muted{color:var(--soft);font-size:14px}
+/* 편집기 */
+.ed{display:grid;gap:14px}
+.edq{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);display:grid;gap:8px}
+.edq.bad{border-color:var(--no);box-shadow:inset 0 0 0 2px var(--no)}
+.edq label{font-size:13px;color:var(--soft)}
+.edq input[type=text],.edq textarea{width:100%;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.edq textarea{min-height:64px;resize:vertical}
+.eo{display:flex;gap:8px;align-items:center}
+.eo label{display:flex;align-items:center;gap:4px;min-height:44px;flex:none;font-size:14px;color:var(--ink)}
+.eo input[type=checkbox]{width:22px;height:22px}
+.edh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sticky{position:sticky;bottom:0;background:var(--bg);padding:10px 0;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+.sticky button{flex:1 1 120px}
+.msg{font-size:14px;margin:6px 0 0;min-height:1.4em}
+.msg.err{color:var(--no)}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>체력 운동 기말 퀴즈</h1>
+    <div class="tools">
+      <button id="bNew" type="button">새 문제 만들기</button>
+      <button id="bEdit" type="button" hidden>문제 편집</button>
+    </div>
+  </div>
+  <div class="ecg" aria-hidden="true"><div class="base"></div><div class="fill" id="ecgFill"></div></div>
+  <div class="stat"><span id="stLabel">기본 30문제</span><span id="stCount">1 / 30 · 정답 0</span></div>
+</header>
+<main id="app"><p class="muted">문제를 불러오는 중이에요.</p></main>
+
+<script type="application/json" id="baseData">[{"sec":"심폐 · 심장","q":"심장과 심박출량에 대한 설명으로 옳은 것 2개는?","c":["심박출량은 심박수 × 일회 박출량이다.","운동선수는 한 번 수축할 때 짜내는 혈액량이 많아 안정 시 심박수가 낮다.","안정 시 심장 주기에서 수축기가 이완기보다 길다.","심박수가 빨라지면 주로 수축기가 짧아져 심장 부담이 줄어든다."],"a":[0,1],"e":"안정 시 수축기는 약 0.3초, 이완기는 약 0.5초다. 심박수가 빨라지면 이완기가 짧아져 심장 자체로 가는 혈류가 줄고 무리가 간다. [심폐 3~6쪽]"},{"sec":"심폐 · 과훈련","q":"과훈련을 의심할 수 있는 징후 2개는?","c":["운동하는 동안 심박수가 평소보다 낮다.","식욕이 계속 늘어난다.","평소처럼 편하게 걷는 속도에서도 숨이 차다.","아침에 일어난 직후 안정 시 심박수가 평소보다 5~10회 높다."],"a":[2,3],"e":"운동 중 심박수는 평소보다 높아지고, 식욕은 계속 떨어진다. [심폐 8~9쪽]"},{"sec":"심폐 · 혈관","q":"혈관 구조와 산화질소에 대한 설명으로 옳은 것 2개는?","c":["내막의 내피세포에서 산화질소가 분비된다.","외막은 내피세포로만 이루어져 있다.","중막은 평활근·콜라겐·엘라스틴으로 되어 있고 교감신경이 수축과 이완을 조절한다.","산화질소는 혈관 평활근을 수축시켜 혈관을 좁힌다."],"a":[0,2],"e":"산화질소는 평활근을 이완시켜 혈관을 넓힌다. 외막은 결합(결체) 조직이다. [심폐 10쪽]"},{"sec":"심폐 · 혈관","q":"질산염에 대한 설명으로 옳은 것 2개는?","c":["가공육의 질산염은 채소처럼 심장 질환 예방에 도움이 된다.","비트 같은 채소의 천연 질산염은 몸에서 산화질소로 바뀐다.","가공육을 매일 50g 먹으면 대장암 위험이 18% 줄어든다.","가공육의 질산염은 미오글로빈과 만나 아질산염이 되고 니트로소아민을 만든다."],"a":[1,3],"e":"가공육을 매일 50g(베이컨 4조각, 핫도그 1개 정도) 먹을 때마다 평생 대장암 위험이 18% 늘어난다. [심폐 11쪽]"},{"sec":"심폐 · 최대산소섭취량","q":"최대산소섭취량에 대한 설명으로 옳은 것 2개는?","c":["체중 1kg당 1분 동안 최대로 섭취하고 사용할 수 있는 산소량이며 단위는 ml/kg/min이다.","최대산소섭취량이 높은 사람은 같은 강도의 운동을 더 힘들게 느낀다.","1분 동안 폐로 들이마신 공기의 총량을 뜻한다.","심장이 혈액을 얼마나 많이 뿜어내는지, 근육이 산소를 얼마나 잘 빼내 쓰는지에 따라 달라진다."],"a":[0,3],"e":"최대산소섭취량이 높으면 같은 강도의 운동을 더 쉽게 한다. [심폐 12~13쪽]"},{"sec":"심폐 · 운동강도","q":"운동강도를 심박수로 정하는 이유와 관련된 설명으로 옳은 것 2개는?","c":["일회 박출량이 항정상태에 이르는 까닭은 수축기가 줄어들기 때문이다.","일회 박출량은 최대산소섭취량의 50~60% 정도에서 항정상태에 이른다.","운동할 때 산소섭취량의 변화와 심박수의 변화는 직선 비례 관계다.","일회 박출량은 최대 강도에 이를 때까지 계속 직선으로 늘어난다."],"a":[1,2],"e":"항정상태의 이유는 심박수가 빨라지면서 혈액이 채워지는 시간, 즉 이완기가 줄어들기 때문이다. [심폐 15쪽]"},{"sec":"심폐 · 운동강도","q":"최대 심박수 방법에 대한 설명으로 옳은 것 2개는?","c":["최대 심박수는 220 − 나이로 추정하며 ±10 정도의 오차가 있다.","안정 시 심박수를 고려하지 않는다는 문제가 있다.","최대 심박수의 같은 비율로 운동하면 안정 시 심박수가 달라도 운동강도는 같다.","같은 %최대심박수로 운동하면 안정 시 심박수가 높은 사람의 상대적 강도가 더 높다."],"a":[0,1],"e":"안정 시 심박수가 낮은 사람의 상대적 운동강도가 더 높다. 그래서 두 사람은 같은 강도로 운동한다고 볼 수 없다. [심폐 16~17쪽]"},{"sec":"심폐 · 운동강도","q":"30세, 안정 시 심박수 60회/분인 사람이 카보넨 방법으로 운동강도 60%의 목표 심박수를 정했다. 옳은 것 2개는? (최대 심박수 = 220 − 나이)","c":["목표 심박수는 114회/분이다.","목표 심박수는 150회/분이다.","목표 심박수는 138회/분이다.","여유 심박수는 130회/분이다."],"a":[2,3],"e":"최대 심박수 190 − 안정 60 = 여유 130. 130 × 0.6 = 78, 78 + 60 = 138. 114는 190 × 0.6만 한 값이다. [심폐 18쪽]"},{"sec":"심폐 · 운동강도","q":"운동강도 분류와 운동 자각도에 대한 설명으로 옳은 것 2개는?","c":["중정도 강도는 최대 심박수의 64~75%, 여유 심박수의 40~59%다.","운동 자각도는 1부터 10까지의 척도다.","운동 자각도 12~13은 약간 힘들다에 해당한다.","격렬한 강도는 여유 심박수의 77~93%다."],"a":[0,2],"e":"77~93%는 격렬한 강도의 %최대심박수다(여유 심박수는 60~84%). 운동 자각도는 6~20 척도다. [심폐 14, 19쪽]"},{"sec":"심폐 · 운동강도","q":"체중 60kg인 사람이 5MET 운동을 40분 했다. 옳은 것 2개는? (1MET = 3.5ml/kg/min, 산소 1L = 5kcal)","c":["에너지 소비량은 105kcal이다.","에너지 소비량은 210kcal이다.","산소 1L를 쓸 때 10kcal가 소비된다.","산소 소비량은 42L이다."],"a":[1,3],"e":"3.5 × 5 × 60 × 40 = 42,000ml = 42L. 42 × 5 = 210kcal. [심폐 20~21쪽]"},{"sec":"심폐 · 트레이닝","q":"심폐체력 트레이닝 방법에 대한 설명으로 옳은 것 2개는?","c":["장거리 지속주는 경기 페이스에 가깝게, 최대 심박수의 85~95%로 3~8km를 주 2~3회 달린다.","파틀렉은 평평한 트랙에서 처음부터 끝까지 같은 속도를 유지한다.","인터벌의 고강도와 저강도 비율은 3:1이다.","인터벌은 최대 심박수 80~85%의 고강도와 40~45%의 저강도를 1:3 비율로 반복한다."],"a":[0,3],"e":"파틀렉은 지형에 따라 가속과 감속을 한다. 인터벌 비율은 고강도 1, 저강도 3이다. [심폐 23~26쪽]"},{"sec":"심폐 · 트레이닝","q":"파틀렉 트레이닝에 대한 설명으로 옳은 것 2개는?","c":["최대 심박수 85~95%로 3~8km를 같은 속도로 달린다.","20~30분씩 주 1~2회 한다.","스피드 놀이라는 뜻이며 지형에 따라 가속과 감속을 한다.","고강도와 저강도를 반드시 1:3 비율로 맞춘다."],"a":[1,2],"e":"1:3 비율은 인터벌, 85~95%와 3~8km는 장거리 지속주다. 파틀렉은 랜드마크까지 전력 질주하고 다음 랜드마크까지 천천히 달리거나 걷는다. [심폐 26쪽]"},{"sec":"심폐 · 운동강도","q":"운동강도별 느낌에 대한 설명으로 옳은 것 2개는?","c":["중강도 운동은 대화는 할 수 있지만 노래는 부를 수 없다.","저강도 운동은 땀이 나지 않고 대화나 노래를 할 수 있다.","고강도 운동은 호흡 패턴이 뚜렷하게 변하지 않는다.","운동 자각도 수치를 10으로 나누면 운동 중 심박수에 가깝다."],"a":[0,1],"e":"고강도는 호흡이 깊고 빨라지며 짧은 시간 안에 땀이 난다. 운동 자각도에 10을 곱하면 심박수에 가깝다. [심폐 19쪽]"},{"sec":"심폐 · 심장","q":"남자 대학생(안정 시 심박수 72회, 일회 박출량 70ml)과 남자 우수선수(50회, 100ml)에 대한 설명으로 옳은 것 2개는?","c":["우수선수의 안정 시 심박출량이 대학생의 2배다.","대학생의 일회 박출량이 우수선수보다 크다.","우수선수는 일회 박출량이 커서 같은 심박출량을 더 적은 박동으로 낸다.","두 사람의 안정 시 심박출량은 약 5L/분으로 비슷하다."],"a":[2,3],"e":"72 × 70 ≈ 5.0L, 50 × 100 = 5.0L. 운동선수와 일반인의 안정 시 심박출량은 차이가 없다. [심폐 4쪽]"},{"sec":"심폐 · 트레이닝","q":"인터벌 트레이닝에 대한 설명으로 옳은 것 2개는?","c":["고강도는 최대 심박수의 80~85%, 저강도는 40~45%로 한다.","체코의 에밀 자토펙은 이 훈련으로 100m 금메달을 땄다.","3~7회 반복하고 주 2~3회 실시한다.","고강도와 저강도의 비율은 3:1이다."],"a":[0,2],"e":"비율은 1:3이다. 자토펙은 1952년 헬싱키 올림픽 5,000m, 10,000m, 마라톤 3관왕이다. [심폐 24~25쪽]"},{"sec":"근체력 · 근섬유","q":"지근과 속근에 대한 설명으로 옳은 것 2개는?","c":["속근은 수축 속도가 느리고 오래 버틴다.","나이가 들면 속근이 선택적으로 위축되므로 노인에게는 근파워 운동이 중요하다.","가벼운 중량을 들 때는 속근 섬유가 주로 동원된다.","지근은 피로에 잘 견디고 유산소 대사를 한다."],"a":[1,3],"e":"속근은 빠르고 쉽게 지친다. 가벼운 중량에는 지근이 참여한다. [근 3~6쪽]"},{"sec":"근체력 · 근비대","q":"근비대에 대한 설명으로 옳은 것 2개는?","c":["근비대는 큰 힘을 낼 때 동원되는 속근 섬유를 자극해서 일어난다.","저중량 운동은 반복 횟수와 관계없이 근비대를 일으킬 수 없다.","높은 중량을 들 때는 속근 섬유만 참여한다.","저중량-고반복이라도 한계 지점(실패 지점)까지 하면 속근이 동원되어 근비대 효과에 큰 차이가 없다."],"a":[0,3],"e":"높은 중량에서는 지근과 속근이 모두 참여한다. [근 6~7쪽]"},{"sec":"근체력 · 수축","q":"근수축 형태에 대한 설명으로 옳은 것 2개는?","c":["단축성 수축은 힘을 내는 동안 근육이 길어진다.","신장성 수축은 힘을 내는 동안 근육이 길어진다.","등척성 수축은 근육 길이가 변하지 않으면서 장력이 늘어난다.","등척성 운동은 관절 가동범위 전체에서 근력을 키운다."],"a":[1,2],"e":"등척성 운동은 주어진 각도에서만 근력이 는다. 단축성 수축은 근육이 짧아진다. [근 8~9쪽]"},{"sec":"근체력 · 근비대","q":"근원섬유 비대와 근형질 비대에 대한 설명으로 옳은 것 2개는?","c":["근원섬유 비대는 1RM의 90~100%로 1~5회 반복하며, 근육 크기보다 힘이 더 발달한다.","근형질 비대는 1RM의 75~85%로 8~12회 반복하며, 힘보다 근육 크기가 더 커진다.","근형질은 근원섬유 자체를 말한다.","근형질의 수분 비율은 20~30% 정도다."],"a":[0,1],"e":"근형질은 근원섬유를 뺀 나머지 세포질이고 수분이 75~80%다. 근원섬유 비대는 엔진, 근형질 비대는 기름통에 비유한다. [근 10~11쪽]"},{"sec":"근체력 · 근비대","q":"위성세포와 머슬 메모리에 대한 설명으로 옳은 것 2개는?","c":["근력 운동을 쉬면 세포핵도 함께 줄어 다시 운동해도 이점이 없다.","위성세포는 지연성 근통증을 일으키는 물질이다.","근력 운동을 쉬면 근섬유는 위축되지만 늘어난 세포핵은 남아 있다.","근섬유가 손상되면 그 부위에 위성세포가 나타나 더 튼튼한 근육 조직을 만든다."],"a":[2,3],"e":"세포핵이 남아 있어서 다시 운동하면 안 한 사람보다 근비대에 유리하다. [근 12~13쪽]"},{"sec":"근체력 · 근통증","q":"근통증에 대한 설명으로 옳은 것 2개는?","c":["익숙하지 않은 운동을 새로 시작하거나 신장성 운동을 했을 때 생기기 쉽다.","준비운동을 충분히 할수록 근통증이 잘 생긴다.","지연성 근통증을 막으려면 운동량을 단계적으로 늘린다.","지연성 근통증은 운동하는 도중에 바로 나타난다."],"a":[0,2],"e":"지연성 근통증은 운동 직후엔 괜찮다가 뒤늦게 불편감이 생긴다. 준비운동 부족이 원인 가운데 하나다. [근 14~15쪽]"},{"sec":"근체력 · 저항운동","q":"저항성 운동의 원칙으로 옳은 것 2개는?","c":["통증이 있어도 관절 가동범위 끝까지 움직이는 기구를 고른다.","같은 근육군은 하루 쉬고, 주당 2~3회 실시한다.","같은 근육군을 매일 운동해야 효과가 크다.","한 세트당 8~12회가 기본이며, 한 동작은 단축성 1~2초, 신장성 1~2초로 한다."],"a":[1,3],"e":"통증이 없는 관절 가동범위 전체를 쓸 수 있는 기구를 고른다. [근 16~17쪽]"},{"sec":"근체력 · 1RM","q":"어떤 사람이 50kg으로 최대 8회를 반복했다. 1RM = W0 + W1, W1 = W0 × 0.025 × R일 때 옳은 것 2개는?","c":["W1은 10kg이다.","1RM은 58kg이다.","0.025는 1회 반복할 때마다 10%씩 무게가 더해진다는 뜻이다.","1RM은 60kg이다."],"a":[0,3],"e":"50 × 0.025 × 8 = 10, 50 + 10 = 60kg. 0.025는 1회당 2.5%다. [근 20쪽]"},{"sec":"근체력 · 가동범위·속도","q":"근절 길이와 운동 속도에 대한 설명으로 옳은 것 2개는?","c":["미국스포츠의학회의 현재 권장 속도는 단축성 2초, 신장성 4초다.","한 동작이 8초 이내라면 빠르든 느리든 근비대 차이가 없다.","근절이 너무 길거나 너무 짧으면 큰 힘을 낼 수 없다.","한 동작이 8초보다 느릴수록 근비대 효과가 커진다."],"a":[1,2],"e":"8초보다 느리면 근비대 효과가 낮다. 권장은 단축성 2초·신장성 4초에서 단축성 1~2초·신장성 1~2초로 바뀌었다. [근 22, 24쪽]"},{"sec":"근체력 · 근섬유","q":"근육의 구조에 대한 설명으로 옳은 것 2개는?","c":["근육은 근다발, 근섬유, 근원섬유 순으로 작아진다.","액틴은 가는 필라멘트, 미오신은 두꺼운 필라멘트다.","근섬유가 모여 근원섬유를 이룬다.","골격근의 수축 단위는 근다발이다."],"a":[0,1],"e":"근원섬유가 모여 근섬유를 이룬다. 골격근의 수축 단위는 근절(sarcomere)이다. [근 2쪽]"},{"sec":"근체력 · 근섬유","q":"운동 종목별 근섬유 비율에 대한 설명으로 옳은 것 2개는?","c":["역도 선수는 지근 비율이 90% 이상이다.","훈련만 하면 단거리와 장거리를 모두 쉽게 잘할 수 있다.","스프린터는 속근 비율이 70~75% 정도다.","장거리 선수는 지근 비율이 70~80% 정도다."],"a":[2,3],"e":"역도 선수와 일반인은 속근과 지근이 거의 반반이다. 단거리와 장거리를 모두 잘하기는 불가능하다. [근 4쪽]"},{"sec":"근체력 · 근섬유","q":"노화와 근감소증에 대한 설명으로 옳은 것 2개는?","c":["나이가 들면 속근 섬유가 선택적으로 위축된다.","근감소증 평가의 보행속도 기준은 1.5m/s다.","근감소증 평가에서 보행속도 국제 기준은 0.8m/s(1분에 48m)다.","노인은 오래 버티는 지근 운동만 하면 충분하다."],"a":[0,2],"e":"노인에게는 힘에 속도를 더하는 근파워 운동이 중요하다. [근 5쪽]"},{"sec":"근체력 · 1RM","q":"벤치프레스 60kg으로 최대 10회를 반복했다. 옳은 것 2개는?","c":["공식으로 계산하면 W1은 6kg이다.","1RM = W0 + W0 × 0.025 × R 공식으로 계산하면 1RM은 75kg이다.","1RM은 그 무게를 10회 들 수 있는 중량을 말한다.","강의의 1RM 측정 차트로 읽으면 1RM은 80kg이다."],"a":[1,3],"e":"공식: 60 × 0.025 × 10 = 15, 60 + 15 = 75kg. 차트 값(80kg)과 다르니 문제가 어느 방법을 묻는지 본다. 1RM은 한 번 들 수 있는 최대 중량이다. [근 18~20쪽]"},{"sec":"근체력 · 저항운동","q":"분할 운동에 대한 설명으로 옳은 것 2개는?","c":["요일마다 저항성 운동을 하는 신체 부위를 다르게 한다.","같은 부위를 매일 반복하는 것이 분할 운동이다.","3분할에서는 가슴과 이두를 같은 날 한다.","2분할은 상체와 하체로 나눈다."],"a":[0,3],"e":"3분할은 가슴·삼두 / 등·이두 / 하체·어깨로 나눈다. [근 26쪽]"},{"sec":"근체력 · 가동범위·속도","q":"턱걸이 같은 운동의 가동범위에 대한 설명으로 옳은 것 2개는?","c":["근절이 2·3번 길이일 때 액틴과 미오신의 교차결합이 가장 적어 힘이 약하다.","전체 가동범위는 강한 힘을 내기 어렵지만 총운동량은 높다.","부분 가동범위로 하면 강한 힘을 낼 수 있어 더 많은 횟수를 할 수 있다.","부분 가동범위로 하면 총운동량이 더 높다."],"a":[1,2],"e":"부분 가동범위는 총운동량이 낮다. 2·3번 근절 길이에서 교차결합이 많아 큰 힘을 낸다. [근 21~23쪽]"}]</script>
+<script type="application/json" id="notesData">"# 기말고사 요점정리 (40%)\n\n출제 근거: 수업 시간 슬라이드 사진 「기말고사 (40%)」\n- 사지선답형: 10문제, 정답 2개(각 1점), 20점. 범위는 심폐체력 증진을 위한 운동, 근 체력 증진을 위한 운동\n- 서술형: ① 유산소 운동강도 ② 심폐체력 증진을 위한 트레이닝 방법\n\n페이지 표기: [심폐 n] = 「심폐체력 증진을 위한 운동」 PDF n쪽, [근 n] = 「근체력 증진을 위한 운동」 PDF n쪽\n기말고사_중요페이지.pdf 안에서는 심폐 2~27쪽이 1~26쪽, 근 2~24쪽과 26쪽이 27~50쪽이다.\n시험 제외(확정): 바른 걸음(심폐 28쪽~), 단백질·영양 전체(근 25쪽, 27~34쪽)\n\n---\n\n## A. 서술형 ① 유산소 운동강도 [심폐 14~21] ★\n\n### 운동강도 분류표 [심폐 14]\n지구력 트레이닝 20~60분 기준\n\n| %최대 심박수 | %여유 심박수 | 운동 자각도 | 비고 |\n|---|---|---|---|\n| \u003c35% | \u003c30 | \u003c10 | 매우 가볍다 |\n| 35-59 | 30-49 | 10-11 | 가볍다 |\n| 60-79 | 50-74 | 12-13 | 약간 힘들다 |\n| 80-89 | 75-84 | 13-16 | 힘들다 |\n| ≥90 | ≥85 | >16 | 매우 힘들다 |\n\n| 강도 | %최대 심박수 | %여유 심박수 |\n|---|---|---|\n| 낮은 (low) | 50-63 | 20-39 |\n| 중정도 (moderate) | 64-75 | 40-59 |\n| 격렬한 (vigorous) | 77-93 | 60-84 |\n\n함정: 두 표의 숫자가 다르다. 위 표 60-79는 '약간 힘들다', 아래 표 중정도는 64-75. 문제에 어느 표가 쓰였는지 본다.\n\n### 심박수로 강도를 정하는 이유 [심폐 15]\n- 운동 중 산소섭취량 변화와 심박수 변화는 직선 비례\n- 일회 박출량은 최대산소섭취량의 50~60%에서 항정상태\n- 항정상태 이유: 심박수가 너무 빨라지면 혈액이 채워지는 시간(이완기)이 줄어든다\n- 함정: '수축기'가 줄어든다고 하면 오답\n\n### 최대 심박수 방법 [심폐 16~17]\n- 최대 심박수 = (220 − 나이) ± 10\n- 문제점 1: 과소평가·과대평가 가능 → 운동부하검사로 실제 측정\n- 문제점 2: 안정 시 심박수를 고려하지 않음\n- 예제: 30세 A(안정 50), B(안정 80). 70% → 0.70 × 190 = 133회/분\n  - 운동 시 − 안정 시: A 83회/분, B 53회/분\n  - 안정 시 심박수가 낮은 사람(A)의 운동강도가 상대적으로 높다\n- 표(220 − 나이): 20세 200, 30세 190, 40세 180, 50세 170, 60세 160, 70세 150, 80세 140\n\n### 여유 심박수(HRR) · 카보넨 방법 [심폐 18]\n- 여유 심박수 = 최대 심박수 − 안정 시 심박수\n- 목표 심박수 = [(최대 심박수 − 안정 시 심박수) × 운동강도] + 안정 시 심박수\n- 슬라이드 예제: 20세, 안정 시 70, 70% → 슬라이드 답 175회/분\n  - 확인 필요: 슬라이드는 (220 − 70)으로 계산했다. 20세 최대 심박수 200을 넣으면 (200 − 70) × 0.7 + 70 = 161회/분\n\n### 운동 자각도 (RPE, Borg Scale) [심폐 19]\n- 6~20 척도. 수치 × 10 ≈ 운동 중 심박수\n- 7 매우 가볍다, 9 상당히 가볍다, 11 가볍다, 13 약간 힘들다(중강도), 15 힘들다, 17 상당히 힘들다, 19 매우 힘들다\n- 느낌표\n  - 저강도: 호흡 패턴이 뚜렷하게 변하지 않음, 땀이 나지 않음, 대화·노래 가능\n  - 중강도: 호흡이 짧아짐, 땀이 날 정도, 대화는 되지만 노래는 못 함\n  - 고강도: 호흡이 깊고 빨라짐, 짧은 시간 안에 땀이 남\n\n### MET [심폐 20~21]\n- 1MET = 안정 시 3.5ml/kg/min\n- 10MET = 35ml/kg/min = 안정 시의 10배\n- 산소 소비량 = 3.5ml × MET × 체중 × 시간(분), 산소 1L = 5kcal\n- 예제: 4MET, 50kg, 30분 → 21,000ml = 21L → 105kcal\n\n---\n\n## B. 서술형 ② 심폐체력 증진 트레이닝 방법 [심폐 22~27] ★\n\n| 방법 | 내용 | 강도 | 양·빈도 |\n|---|---|---|---|\n| 장거리 지속주 [23] | 경기 페이스에 가장 가깝게 유지 | 최대 심박수 85~95% | 3~8km, 주 2~3회 |\n| 인터벌 [24~25] | 고강도와 저강도를 번갈아 반복 | 고강도 80~85%, 저강도 40~45% (최대 심박수) | 고:저 = 1:3, 3~7회 반복, 주 2~3회 |\n| 파틀렉 [26] | 스피드 놀이(게임). 지속 유산소 + 간헐적 고강도. 랜드마크까지 전력 질주, 다음 랜드마크까지 천천히 달리거나 걷기. 지형에 따라 가속·감속 | – | 20~30분, 주 1~2회 |\n\n- 인터벌 인물: 체코 Emil Zatopek, 1952 헬싱키 올림픽(29세) 5,000m·10,000m·마라톤 3관왕\n- 함정: 인터벌 비율 3:1, 파틀렉 주 2~3회 같은 숫자 바꿔치기\n- [심폐 27] 15분 순환 운동: 한 동작 30초, 10동작을 세 번 반복 (사진 슬라이드)\n\n---\n\n## C. 사지선답 – 심폐체력 [심폐 2~13]\n\n### 심장 [2~7]\n- 2심방 2심실, 4개 판막, 펌프 작용\n- 심박출량 = 심박수 × 일회 박출량 = 70 × 70ml = 4,900ml ≈ 5L/min\n- 안정 시 심박출량은 운동선수와 일반인이 같다 [4]: 대학생 72회 × 70ml = 5.0L, 우수선수 50회 × 100ml = 5.0L\n- 선수 안정 시 심박수 예: 박태환 60, 박지성 40, 이봉주 38, 황영조 38\n- 선수 안정 시 심박수가 낮은 이유: 한 번에 짜내는 혈액량이 많음 → 심장 부담 감소\n- [5] 안정 시 심박수와 수명: 거북 6회/분 177년, 햄스터류 600회/분 2년\n- 심장 주기 [6]: 안정 시 0.8초(수축기 약 0.3, 이완기 약 0.5) / 운동 중 0.3~0.4초(수축기 약 0.2, 이완기 약 0.1~0.15)\n- 심장이 빨리 뛰면 이완기 단축 → 심장 자체 혈류 제한, 혈액이 다 차기 전에 짜냄 → 무리\n- 마라톤 심장마비 확률: 10만 명당 0.6~1.9명(약 0.002%) [7]\n- 위험 증상: 흉통, 비정상 호흡곤란, 어지러움·실신, 불규칙한 박동\n\n### 과훈련 [8~9]\n- 징후: 평소 걸음에도 숨참, 경기 후 다리 부담이 오래감, 오르막이 특히 힘듦, 훈련이 두려움, 아침에 일어나기 힘듦, 식욕 계속 저하, 감기·두통 의심, 안정 시 심박수 평소보다 5~10회 높음, 운동 중 심박수 평소보다 높음\n- 과훈련을 과학적으로 예측하는 지표는 아직 없다\n- 함정: '식욕 증가', '심박수 낮음'은 오답\n\n### 혈관과 산화질소 [10~11]\n- 외막: 결합(결체) 조직 / 중막: 평활근·콜라겐·엘라스틴, 교감신경이 수축·이완 조절 / 내막: 내피세포, 산화질소 분비\n- 산화질소 → 혈관 평활근 이완 → 혈관 확장. 생성 촉진: L-아르기닌, 질산염\n- 가공육 질산염(발색제·보존제) → 미오글로빈과 만나 아질산염 → 니트로소아민 → 발암(대장암, 직장암)\n- 가공육 매일 50g(베이컨 4조각, 핫도그 1개) → 평생 대장암 위험 18% 증가\n- 채소(비트 등) 천연 질산염 → 산화질소 → 심장 질환 예방\n\n### 최대산소섭취량 [12~13]\n- 체중 1kg당 1분 동안 최대로 섭취·사용하는 산소량 (ml/kg/min), '엔진 배기량'\n- 결정: ① 심장이 혈액을 얼마나 많이 뿜는가 ② 근육이 산소를 얼마나 효율적으로 빼앗아 쓰는가\n- 높은 사람은 같은 강도를 더 쉽게 수행. 유산소 운동으로 증가하면 예전에 힘들던 운동도 쉬워진다\n\n\n---\n\n## D. 사지선답 – 근 체력 [근 2~24, 26]\n\n### 근육 구조 [2]\n- 근육 → 근다발 → 근섬유 → 근원섬유 → 근수축 단백질\n- 액틴(가는 필라멘트), 미오신(두꺼운 필라멘트), 근절(sarcomere) = 골격근 수축 단위\n\n### 근섬유 종류 [3~6]\n| 특성 | 지근(빨간 근육) | 속근(하얀 근육) |\n|---|---|---|\n| 수축 속도 | 느리다 | 빠르다 |\n| 피로 저항 | 높다 | 적다 |\n| 대사 | 유산소 | 무산소 |\n| 특징 | 오래 지속 | 순간 폭발적 힘 |\n\n- [4] 속근/지근 비율(%): 장거리 20-30/70-80, 스프린터 70-75/25-30, 역도 45-55/45-55, 일반인 47-53/47-53 → 단거리·장거리 모두 잘하기는 불가능\n- [5] 노화: 속근의 선택적 위축 → 노인은 힘에 속도를 더한 근파워 운동이 중요. 근감소증 보행속도 기준 0.8m/s(1분 48m)\n- [6] 가벼운 중량: 지근 참여 / 높은 중량: 지근 + 속근 모두. 근비대는 큰 힘을 낼 때 동원되는 속근 자극으로\n\n### 고중량-저반복 vs 저중량-고반복 [7]\n- 근비대 차이 없음. 저중량-고반복도 속근 동원 가능\n- 핵심: 한계 지점(실패 지점)까지 할 것 (J Strength Cond Res 2002)\n\n### 수축 형태 [8~9]\n- 등척성(정적): 길이 변화 없이 장력 증가 → 주어진 각도에서만 근력 증진\n- 등장성(동적): 단축성(근육 짧아짐), 신장성(근육 길어짐) → 관절 전체 각도에서 수축·이완, 각도별 수축력 변화, 일정 구간에서만 최대 근력 향상\n\n### 근원섬유 비대 vs 근형질 비대 [10~11]\n- [10] 보디빌더가 근육에 비해 힘이 약한 이유 (팔씨름 선수 라훌 패니커 vs 보디빌더 래리 휠스)\n- 근원섬유 비대: 1RM 90~100%, 1~5회, 힘 > 크기 (엔진)\n- 근형질 비대: 1RM 75~85%, 8~12회, 힘 \u003c 크기 (기름통). 근형질 = 근원섬유를 뺀 세포질, 수분 75~80%\n\n### 위성세포·머슬 메모리 [12~13]\n- 근섬유 손상 → 위성세포 등장 → 더 튼튼한 조직\n- 운동: 근섬유 비대 / 중지(de-training): 근섬유 위축, 세포핵 유지 / 재훈련: 세포핵이 많아 근비대 유리\n\n### 근통증 [14~15]\n- 급성 근통증, 지연성 근통증(DOMS)\n- 원인: 체력 무시한 무리, 익숙하지 않은 새 프로그램, 준비운동 부족, 신전성(신장성) 운동\n- DOMS: 직후엔 괜찮다가 뒤늦게. 초보자는 익숙하지 않은 운동, 숙련자는 평소보다 높은 강도 → 예방은 운동량 단계적 증가\n\n### 저항성 운동 원칙 [16~17]\n- 기구 저항에 대해 근육을 움직이는 운동. 목표: 크기 / 힘 / 지구력\n- 통증 없는 관절가동범위 전체를 쓸 수 있는 기구\n- 전신(상체: 가슴·등·어깨·팔, 하체: 다리·엉덩이, 복부)\n- 피로를 느낄 때까지 각 운동 1세트, 8~12회 기본, 단축성 1~2초·신장성 1~2초\n- 근육군별 하루 휴식, 주당 2~3회\n\n### 1RM [18~21]\n- 1RM: 총력을 다해 한 번 들 수 있는 최대 중량\n- [19] 1RM 측정 차트: 벤치프레스 60kg × 10회 → 1RM 80kg (차트 값)\n- [20] 공식: 1RM = W0 + W1, W1 = W0 × 0.025 × R. 예: 40kg × 10회 → W1 10kg → 1RM 50kg\n- 0.025 = 1회당 2.5%. W0는 7~8회 가능한 무거운 중량\n- 함정: 60kg × 10회를 공식으로 풀면 75kg. 차트(80kg)와 공식(75kg) 값이 다르니 문제가 어느 방법을 묻는지 확인\n\n### 근절 길이·가동범위·속도 [22~24]\n- 근절이 너무 길거나 짧으면 큰 힘 못 냄(1·5번), 2·3번 길이에서 액틴-미오신 교차결합 최대\n- 전체 가동범위: 강한 힘 X, 총운동량 높음 / 부분 가동범위: 강한 힘 O, 총운동량 낮음\n- [21] 턱걸이 부분 가동범위로 하면 횟수를 더 할 수 있다\n- 속도 실험: A 0.5~4초, B 4~8초, C 8초 이상 → 8초 이내면 근비대 차이 없음, 8초보다 느리면 효과 낮음\n- 미국스포츠의학회: 단축성 2초·신장성 4초 → 단축성 1~2초·신장성 1~2초 권장\n\n### 분할 운동 [26]\n- 요일마다 부위를 다르게. 2분할(상체/하체), 3분할(가슴·삼두/등·이두/하체·어깨), 4분할(가슴·팔/등·복근/어깨·팔/하체·복근)\n\n\n---\n\n## 확인이 필요한 것\n1. 카보넨 예제 답 175(슬라이드) vs 161(계산)\n2. 1RM 60kg × 10회: 차트 80kg vs 공식 75kg\n"</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const N = ['①','②','③','④'];
+const EMBED = JSON.parse($('#baseData').textContent);
+const NOTES = JSON.parse($('#notesData').textContent);
+
+// ---- 문제 형식 검사 ----
+function valid(x) {
+  if (!x || typeof x.q !== 'string' || !x.q.trim()) return false;
+  if (!Array.isArray(x.c) || x.c.length !== 4 || x.c.some(s => typeof s !== 'string' || !s.trim())) return false;
+  const a = Array.isArray(x.a) ? x.a : [x.a];
+  if (a.length < 1 || a.length > 2 || a.some(i => !Number.isInteger(i) || i < 0 || i > 3)) return false;
+  if (new Set(a).size !== a.length) return false;
+  return typeof x.e === 'string';
+}
+const ansOf = x => (Array.isArray(x.a) ? x.a : [x.a]).slice().sort((p, q) => p - q);
+const clean = list => (Array.isArray(list) ? list : []).filter(valid).map(x => ({
+  sec: typeof x.sec === 'string' ? x.sec : '', q: x.q, c: x.c.slice(), a: Array.isArray(x.a) ? x.a.slice() : x.a, e: x.e, ...(x.ai ? {ai: true} : {})
+}));
+function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// 보기 순서를 섞고 정답 인덱스도 같이 옮긴다
+function shuffleOpts(x) {
+  const perm = shuffle([0,1,2,3]);
+  const old = ansOf(x);
+  const na = old.map(i => perm.indexOf(i)).sort((p, q) => p - q);
+  return { ...x, c: perm.map(i => x.c[i]), a: na.length === 1 ? na[0] : na };
+}
+
+// ---- 상태 ----
+let base = clean(EMBED);
+let bank = [];
+let canEdit = false;
+let dbNS = null, sampleNS;   // sampleNS: undefined = 아직 모름, null = 없음
+const seen = new Set();       // 이번 방문에 푼 문제
+let run = null;
+let pendingUpdate = false;
+let view = 'quiz';
+
+function startRun(list, label, opts = {}) {
+  run = { list, label, i: 0, picks: [], results: [], touched: false, ai: !!opts.ai, kind: opts.kind || 'other' };
+  pendingUpdate = false; view = 'quiz';
+  render();
+}
+const startBase = () => startRun(base.slice(), `기본 ${base.length}문제`, { kind: 'base' });
+
+// ---- 진행 표시 ----
+function header() {
+  const t = run ? run.list.length : 0;
+  const done = run ? run.results.length : 0;
+  const ok = run ? run.results.filter(r => r.ok).length : 0;
+  $('#ecgFill').style.width = t ? (done / t * 100) + '%' : '0%';
+  $('#stLabel').textContent = view === 'edit' ? '문제 편집' : (run ? run.label : '');
+  const n = run ? Math.min(run.i + 1, t) : 0;
+  $('#stCount').textContent = view === 'edit' ? '' : `${n} / ${t} · 정답 ${ok}`;
+}
+
+// ---- 문제 화면 ----
+function render() {
+  if (view === 'edit') return renderEditor();
+  header();
+  if (!run || !run.list.length) { app.innerHTML = '<p class="muted">풀 문제가 없어요.</p>'; return; }
+  if (run.i >= run.list.length) return renderEnd();
+  const x = run.list[run.i];
+  const ans = ansOf(x);
+  const res = run.results[run.i];
+  const picks = res ? res.picks : run.picks;
+  let notes = '';
+  if (pendingUpdate) notes += `<div class="note"><span>문제가 업데이트됐어요. 새로 시작하면 반영돼요.</span><button type="button" data-act="reload">새로 시작</button></div>`;
+  if (x.ai) notes += `<div class="note"><span>Claude가 만든 문제예요. 틀린 내용이 있을 수 있으니 교재로 확인하세요.</span></div>`;
+  const cls = i => {
+    if (!res) return picks.includes(i) ? 'sel' : '';
+    if (ans.includes(i)) return 'ok';
+    return picks.includes(i) ? 'no' : '';
+  };
+  app.innerHTML = notes +
+    `<p class="sec">${esc(x.sec)}</p><p class="q">${run.i + 1}. ${esc(x.q)}</p>` +
+    `<p class="hint">${ans.length === 2 ? '정답 2개를 고르세요. 두 번째를 고르면 채점돼요.' : '정답 1개를 고르세요.'}</p>` +
+    `<div class="opts" role="group">${x.c.map((s, i) => `<button type="button" class="opt ${cls(i)}" data-opt="${i}" ${res ? 'disabled' : ''} aria-pressed="${picks.includes(i)}"><b>${N[i]}</b><span>${esc(s)}</span></button>`).join('')}</div>` +
+    (res ? `<div class="exp" aria-live="polite"><strong class="${res.ok ? 'r' : 'w'}">${res.ok ? '정답이에요' : '틀렸어요'} · 정답 ${ans.map(i => N[i]).join(' ')}</strong>${esc(x.e)}</div>
+      <div class="next"><button type="button" class="main" data-act="next">${run.i + 1 < run.list.length ? '다음 문제' : '결과 보기'}</button></div>` : '');
+}
+
+function pick(i) {
+  const x = run.list[run.i];
+  if (run.results[run.i]) return;
+  const ans = ansOf(x);
+  const p = run.picks;
+  const at = p.indexOf(i);
+  if (at >= 0) p.splice(at, 1); else p.push(i);
+  run.touched = true;
+  if (p.length === ans.length) {
+    const sorted = p.slice().sort((a, b) => a - b);
+    const ok = sorted.every((v, k) => v === ans[k]);
+    run.results[run.i] = { picks: p.slice(), ok };
+    run.picks = [];
+    seen.add(x.q);
+  }
+  render();
+}
+
+function renderEnd() {
+  header();
+  const t = run.list.length;
+  const ok = run.results.filter(r => r.ok).length;
+  const wrong = run.list.map((x, k) => ({ x, k })).filter(o => !run.results[o.k].ok);
+  app.innerHTML = (pendingUpdate ? `<div class="note"><span>문제가 업데이트됐어요.</span><button type="button" data-act="reload">새 문제로 시작</button></div>` : '') +
+    `<p class="muted">${esc(run.label)} 결과</p><p class="score">${ok} / ${t}</p><p class="muted">${Math.round(ok / t * 100)}점 · 틀린 문제 ${wrong.length}개</p>
+    <div class="row">
+      <button type="button" class="main" data-act="retry" ${wrong.length ? '' : 'disabled'}>틀린 문제만 다시 (${wrong.length})</button>
+      <button type="button" data-act="restart">처음부터</button>
+      <button type="button" data-act="shuffle">섞어서 다시</button>
+    </div>` +
+    (wrong.length ? `<h2>틀린 문제</h2><ol class="wrong">${wrong.map(o => `<li><div>${o.k + 1}. ${esc(o.x.q)}</div><div class="a">정답: ${ansOf(o.x).map(i => N[i] + ' ' + esc(o.x.c[i])).join(' / ')}</div></li>`).join('')}</ol>` : '<p>모두 맞혔어요.</p>');
+  window.__lastWrong = wrong.length;
+}
+
+app.addEventListener('click', ev => {
+  const b = ev.target.closest('button');
+  if (!b || b.disabled) return;
+  if (b.dataset.opt != null) return pick(+b.dataset.opt);
+  const act = b.dataset.act;
+  if (act === 'next') { run.i++; render(); window.scrollTo({ top: 0 }); }
+  else if (act === 'retry') { const w = run.list.filter((x, k) => !run.results[k].ok); startRun(w, `틀린 문제 ${w.length}개`, { kind: 'retry' }); }
+  else if (act === 'restart') { if (run.kind === 'base' || run.kind === 'shuffle' || run.kind === 'retry') startBase(); else startRun(run.list.slice(), run.label, { kind: run.kind, ai: run.ai }); }
+  else if (act === 'shuffle') { startRun(shuffle(run.list).map(shuffleOpts), '섞어서 다시', { kind: 'shuffle' }); }
+  else if (act === 'reload') startBase();
+  else if (edHandlers[act]) edHandlers[act](b);
+});
+
+// ---- 새 문제 만들기 ----
+function fallbackTen() {
+  const pool = [];
+  const keys = new Set();
+  for (const x of [...base, ...bank]) if (!keys.has(x.q)) { keys.add(x.q); pool.push(x); }
+  let fresh = pool.filter(x => !seen.has(x.q));
+  if (fresh.length < 10) { seen.clear(); fresh = pool; }
+  return shuffle(fresh).slice(0, 10).map(shuffleOpts);
+}
+function buildPrompt() {
+  const have = [...base, ...bank].map((x, k) => `${k + 1}. ${x.q}`).join('\n');
+  return `너는 대학 교양 체육 과목의 기말고사 문제를 내는 조교다. 아래 요점정리만 근거로, 이미 낸 문제와 겹치지 않는 새 객관식 문제 10개를 만든다.
+
+규칙
+- 보기는 정확히 4개. 시험과 같은 "정답 2개" 문제 4개와, 정답 1개 문제 6개를 만든다.
+- 정답 1개 문제는 문제 앞에 형식을 붙이고 골고루 섞는다: [빈칸] [모두 고르기] [연결] [개수] [상황] [계산] [역계산] [단위] [함정] [순서] [틀린 것]. [상황]은 운동 처방 상황이다.
+- 정답 위치를 0~3에 골고루 둔다. 계산은 암산할 수 있는 숫자만 쓴다.
+- 해설 e에는 왜 그런지와 근거 쪽수(예: [심폐 18쪽])를 쓰고, 보기 번호는 쓰지 않는다.
+- 마크다운 기호(**, #)를 쓰지 않는다. 시험 제외 범위(바른 걸음, 단백질·영양)는 내지 않는다.
+
+출력: JSON 배열만. 각 원소는 {"sec":"심폐 · 운동강도","q":"문제","c":["보기1","보기2","보기3","보기4"],"a":정답,"e":"해설"}. a는 정답이 1개면 0~3 숫자, 2개면 [i,j] 배열.
+
+요점정리
+${NOTES}
+
+이미 낸 문제
+${have}`;
+}
+async function getSample() {
+  if (sampleNS !== undefined) return sampleNS;
+  return Promise.race([samplePromise, new Promise(r => setTimeout(() => r(null), 5000))]);
+}
+let busy = false;
+$('#bNew').addEventListener('click', async () => {
+  if (busy) return;
+  busy = true; const btn = $('#bNew'); btn.textContent = '만드는 중…'; btn.disabled = true;
+  try {
+    const s = await getSample();
+    let made = [];
+    if (s) {
+      try {
+        const out = await s.json(buildPrompt(), { cache: false });
+        const arr = Array.isArray(out) ? out : (out && Array.isArray(out.questions) ? out.questions : []);
+        made = clean(arr).filter(x => !/\*\*/.test(x.q + x.e + x.c.join(''))).map(x => ({ ...x, ai: true }));
+      } catch (e) { made = []; }
+    }
+    if (made.length) {
+      startRun(made, `Claude가 만든 ${made.length}문제`, { kind: 'ai', ai: true });
+      if (canEdit && dbNS) appendBank(made);
+    } else {
+      startRun(fallbackTen(), '무작위 10문제', { kind: 'random' });
+    }
+  } finally { busy = false; btn.textContent = '새 문제 만들기'; btn.disabled = false; window.scrollTo({ top: 0 }); }
+});
+async function appendBank(items) {
+  try {
+    const ref = dbNS.doc('quiz/bank');
+    const snap = await ref.get();
+    const cur = snap.exists ? clean((snap.data() || {}).items) : [];
+    const keys = new Set(cur.map(x => x.q));
+    const add = items.filter(x => !keys.has(x.q));
+    if (add.length) await ref.set({ items: [...cur, ...add] });
+  } catch (e) { /* 저장 실패해도 풀이는 계속 */ }
+}
+
+// ---- 편집기 (편집 권한자) ----
+let ed = null; // {set:'questions'|'bank', items:[...], msg, err, bad:[]}
+function openEditor() {
+  ed = { set: 'questions', items: base.map(x => ({ ...x, c: x.c.slice(), a: ansOf(x) })), msg: '', err: false, bad: [] };
+  view = 'edit'; render();
+}
+function collect() {
+  document.querySelectorAll('.edq').forEach((el, k) => {
+    const it = ed.items[k];
+    it.sec = el.querySelector('[data-f=sec]').value;
+    it.q = el.querySelector('[data-f=q]').value;
+    it.e = el.querySelector('[data-f=e]').value;
+    it.c = [0,1,2,3].map(i => el.querySelector(`[data-f=c${i}]`).value);
+    it.a = [0,1,2,3].filter(i => el.querySelector(`[data-f=a${i}]`).checked);
+  });
+}
+function renderEditor() {
+  header();
+  app.innerHTML = `<div class="edh"><div><label class="muted" for="edSet">편집할 묶음</label><br>
+      <select id="edSet" style="min-height:44px;border-radius:8px;padding:6px 8px">
+        <option value="questions" ${ed.set === 'questions' ? 'selected' : ''}>기본 문제 (quiz/questions)</option>
+        <option value="bank" ${ed.set === 'bank' ? 'selected' : ''}>추가 문제 (quiz/bank)</option></select></div>
+      <span class="muted">${ed.items.length}문제 · 정답은 1개나 2개를 체크</span></div>
+    <div class="ed">${ed.items.map((x, k) => `<div class="edq ${ed.bad.includes(k) ? 'bad' : ''}">
+      <div class="edh"><strong>${k + 1}번</strong><button type="button" data-act="del" data-k="${k}">삭제</button></div>
+      <label for="s${k}">단원</label><input type="text" id="s${k}" data-f="sec">
+      <label for="q${k}">문제</label><textarea id="q${k}" data-f="q"></textarea>
+      ${[0,1,2,3].map(i => `<div class="eo"><label><input type="checkbox" data-f="a${i}" ${ansOf(x).includes(i) ? 'checked' : ''}>정답</label><input type="text" aria-label="${k + 1}번 보기 ${i + 1}" data-f="c${i}"></div>`).join('')}
+      <label for="e${k}">해설</label><textarea id="e${k}" data-f="e"></textarea></div>`).join('')}</div>
+    <div class="sticky"><button type="button" data-act="add">문제 추가</button><button type="button" class="main" data-act="save">저장</button><button type="button" data-act="close">닫기</button></div>
+    <p class="msg ${ed.err ? 'err' : ''}" role="status">${esc(ed.msg)}</p>`;
+  // 값은 value로 넣어 이스케이프 문제를 피한다
+  document.querySelectorAll('.edq').forEach((el, k) => {
+    const x = ed.items[k];
+    el.querySelector('[data-f=sec]').value = x.sec || '';
+    el.querySelector('[data-f=q]').value = x.q || '';
+    el.querySelector('[data-f=e]').value = x.e || '';
+    [0,1,2,3].forEach(i => { el.querySelector(`[data-f=c${i}]`).value = (x.c && x.c[i]) || ''; });
+  });
+  $('#edSet').addEventListener('change', ev => {
+    ed.set = ev.target.value;
+    const src = ed.set === 'bank' ? bank : base;
+    ed.items = src.map(x => ({ ...x, c: x.c.slice(), a: ansOf(x) })); ed.msg = ''; ed.bad = []; render();
+  });
+}
+const edHandlers = {
+  add() { collect(); ed.items.push({ sec: '', q: '', c: ['', '', '', ''], a: [], e: '' }); ed.msg = `${ed.items.length}번 문제를 추가했어요.`; ed.err = false; render(); const l = document.querySelectorAll('.edq'); l[l.length - 1].scrollIntoView({ block: 'center' }); },
+  del(b) { collect(); const k = +b.dataset.k; ed.items.splice(k, 1); ed.bad = []; ed.msg = `${k + 1}번 문제를 지웠어요. 저장해야 반영돼요.`; ed.err = false; render(); },
+  close() { view = 'quiz'; ed = null; render(); },
+  async save() {
+    collect();
+    const bad = [];
+    ed.items.forEach((x, k) => { if (!x.q.trim() || !x.e.trim() || x.c.some(s => !s.trim()) || x.a.length < 1 || x.a.length > 2) bad.push(k); });
+    ed.bad = bad;
+    if (bad.length) { ed.err = true; ed.msg = `빈 칸이나 정답 체크가 잘못된 문제가 있어 저장하지 않았어요: ${bad.map(k => k + 1).join(', ')}번 (정답은 1~2개)`; return render(); }
+    if (!dbNS) { ed.err = true; ed.msg = '저장소에 연결되지 않아 저장할 수 없어요.'; return render(); }
+    const items = ed.items.map(x => ({ sec: x.sec.trim(), q: x.q.trim(), c: x.c.map(s => s.trim()), a: x.a.length === 1 ? x.a[0] : x.a, e: x.e.trim(), ...(x.ai ? { ai: true } : {}) }));
+    ed.msg = '저장 중…'; ed.err = false; render();
+    try { await dbNS.doc('quiz/' + ed.set).set({ items }); ed.msg = `${items.length}문제를 저장했어요.`; }
+    catch (e) { ed.err = true; ed.msg = '저장하지 못했어요. 편집 권한을 확인하세요.'; }
+    render();
+  }
+};
+$('#bEdit').addEventListener('click', () => { if (view === 'edit') edHandlers.close(); else openEditor(); });
+
+// ---- 시작 ----
+startBase();
+
+// ---- 공유 저장소 연결 ----
+const use = n => (window.claude && typeof window.claude.use === 'function') ? Promise.resolve(window.claude.use(n)).catch(() => null) : Promise.resolve(null);
+const samplePromise = use('sample').then(s => { sampleNS = s || null; return sampleNS; });
+use('user').then(async u => {
+  try { canEdit = !!(u && await u.canEdit()); } catch (e) { canEdit = false; }
+  $('#bEdit').hidden = !canEdit;
+});
+use('db').then(db => {
+  dbNS = db || null;
+  if (!db) return;
+  db.doc('quiz/questions').onSnapshot(snap => {
+    if (!snap.exists) return;
+    const items = clean((snap.data() || {}).items);
+    if (!items.length) return;
+    const same = JSON.stringify(items) === JSON.stringify(base);
+    base = items;
+    if (same) return;
+    if (run && run.kind === 'base' && !run.touched && run.i === 0) startBase();
+    else if (view !== 'edit') { pendingUpdate = true; render(); }
+  }, () => {});
+  db.doc('quiz/bank').onSnapshot(snap => {
+    if (snap.exists) bank = clean((snap.data() || {}).items);
+  }, () => {});
+});
+}
+</script>
+</body>
+</html>
