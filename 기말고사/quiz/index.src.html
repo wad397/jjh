@@ -41,6 +41,10 @@ main{max-width:680px;margin:0 auto;padding:20px max(4vw,14px) 48px}
 .sec{font-size:13px;color:var(--soft);margin:0 0 6px}
 .q{font-size:clamp(17px,4.4vw,20px);line-height:1.5;font-weight:600;margin:0 0 6px;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
 .hint{font-size:14px;color:var(--soft);margin:0 0 14px}
+.where{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 14px;padding:10px 12px;border-radius:10px;border:1.5px dashed var(--line);font-size:15px}
+.where .wl{font-size:13px;color:var(--soft);width:100%}
+.where .wp{font-weight:700;font-size:17px;letter-spacing:.2px}
+.where .wn{font-size:13px;color:var(--soft);margin-left:auto}
 .opts{display:grid;gap:10px}
 .opt{display:flex;gap:10px;align-items:flex-start;text-align:start;width:100%;min-height:52px;padding:12px 14px;font-size:16px;line-height:1.45;background:var(--bg);word-break:keep-all;overflow-wrap:anywhere}
 .opt b{flex:none;width:1.6em;font-weight:600;color:var(--soft)}
@@ -51,7 +55,6 @@ main{max-width:680px;margin:0 auto;padding:20px max(4vw,14px) 48px}
 .exp{margin:16px 0 0;padding:14px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
 .exp strong{display:block;margin-bottom:4px}
 .exp .r{color:var(--ok)}.exp .w{color:var(--no)}
-.exp .ref{display:inline-block;margin-top:8px;padding:2px 8px;border-radius:6px;font-size:.88em;font-weight:600;border:1px solid var(--line)}
 .next{margin-top:14px;display:flex;justify-content:flex-end}
 .next button{min-width:140px}
 .score{font-size:clamp(40px,12vw,64px);font-weight:700;line-height:1.05;margin:4px 0}
@@ -176,6 +179,7 @@ function render() {
   app.innerHTML = notes +
     `<p class="sec">${esc(x.sec)}</p><p class="q">${run.i + 1}. ${esc(x.q)}</p>` +
     `<p class="hint">${ans.length === 2 ? '정답 2개를 고르세요. 두 번째를 고르면 채점돼요.' : '정답 1개를 고르세요.'}</p>` +
+    whereHtml(x) +
     `<div class="opts" role="group">${x.c.map((s, i) => `<button type="button" class="opt ${cls(i)}" data-opt="${i}" ${res ? 'disabled' : ''} aria-pressed="${picks.includes(i)}"><b>${N[i]}</b><span>${esc(s)}</span></button>`).join('')}</div>` +
     (res ? `<div class="exp" aria-live="polite"><strong class="${res.ok ? 'r' : 'w'}">${res.ok ? '정답이에요' : '틀렸어요'} · 정답 ${ans.map(i => N[i]).join(' ')}</strong>${expHtml(x)}</div>
       <div class="next"><button type="button" class="main" data-act="next">${run.i + 1 < run.list.length ? '다음 문제' : '결과 보기'}</button></div>` : '');
@@ -183,12 +187,20 @@ function render() {
 
 // 해설 끝 "→ 풀이자료 문제 8 · 2쪽 A3-2·A3-3"을 떼어 위치 표시로 바꾼다. 저장된 문제에 없으면 문제 글로 찾아 붙인다.
 const REFS = JSON.parse(document.getElementById('refsData').textContent);
+function refOf(x) {
+  const m = /\s*→ (?:풀이자료|정리) (.+)$/.exec(x.e);
+  return REFS[x.q] || (m ? m[1] : '');
+}
+// 풀기 전에 보이는 풀이자료 위치: "문제 8 · 2쪽 A3-2·A3-3" → 문제 번호, 쪽, 항목
+function whereHtml(x) {
+  const ref = refOf(x);
+  if (!ref) return '';
+  const [no, loc] = ref.includes(' · ') ? ref.split(' · ') : ['', ref];
+  return `<div class="where"><span class="wl">풀이자료 PDF에서 찾기</span><span class="wp">${esc(loc).replace(/·/g, ' · ')}</span>${no ? `<span class="wn">${esc(no)}</span>` : ''}</div>`;
+}
 function expHtml(x) {
   const m = /\s*→ (?:풀이자료|정리) (.+)$/.exec(x.e);
-  const body = m ? x.e.slice(0, m.index) : x.e;
-  const ref = REFS[x.q] || (m ? m[1] : '');
-  const label = ref.includes(' · ') ? ref.replace(' · ', ' · 풀이자료 ') : '풀이자료 ' + ref;
-  return esc(body) + (ref ? `<br><span class="ref">${esc(label)}</span>` : '');
+  return esc(m ? x.e.slice(0, m.index) : x.e);
 }
 
 function pick(i) {

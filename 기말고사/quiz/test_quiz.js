@@ -86,7 +86,7 @@ async function answer(page, pickCorrect) {
       const label = await page.textContent('.exp strong');
       const exp = await page.textContent('.exp');
       const green = await page.$$eval('.opt.ok span', els => els.map(e => e.textContent));
-      if (!label.startsWith('정답이에요') || !exp.includes(orig.e.replace(/ → 풀이자료 .+$/, '')) || !exp.includes(orig.e.split(' → 풀이자료 ')[1].replace(' · ', ' · 풀이자료 ')) || JSON.stringify(green.sort()) !== JSON.stringify(r.rightTexts.slice().sort())) okAll = false;
+      if (!label.startsWith('정답이에요') || !exp.includes(orig.e.replace(/ → 풀이자료 .+$/, '')) || (await page.textContent('.where')).replace(/\s/g,'') !== ('풀이자료PDF에서찾기' + orig.e.split(' → 풀이자료 ')[1].split(' · ')[1] + orig.e.split(' → 풀이자료 ')[1].split(' · ')[0]).replace(/\s/g,'') || JSON.stringify(green.sort()) !== JSON.stringify(r.rightTexts.slice().sort())) okAll = false;
       // 정답 번호 표시가 초록 보기 번호와 같은지
       const nums = label.replace(/.*정답 /, '').trim();
       const greenIdx = await page.$$eval('.opt.ok', els => els.map(e => '①②③④'[+e.dataset.opt]).join(' '));
