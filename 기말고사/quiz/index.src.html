@@ -181,13 +181,14 @@ function render() {
       <div class="next"><button type="button" class="main" data-act="next">${run.i + 1 < run.list.length ? '다음 문제' : '결과 보기'}</button></div>` : '');
 }
 
-// 해설 끝 "→ 정리 2쪽 C1"을 떼어 한눈정리 위치 표시로 바꾼다. 저장된 문제에 없으면 문제 글로 찾아 붙인다.
+// 해설 끝 "→ 풀이자료 문제 8 · 2쪽 A3-2·A3-3"을 떼어 위치 표시로 바꾼다. 저장된 문제에 없으면 문제 글로 찾아 붙인다.
 const REFS = JSON.parse(document.getElementById('refsData').textContent);
 function expHtml(x) {
-  const m = /\s*→ 정리 (.+)$/.exec(x.e);
+  const m = /\s*→ (?:풀이자료|정리) (.+)$/.exec(x.e);
   const body = m ? x.e.slice(0, m.index) : x.e;
-  const ref = m ? m[1] : REFS[x.q];
-  return esc(body) + (ref ? `<br><span class="ref">한눈정리 PDF ${esc(ref)}</span>` : '');
+  const ref = REFS[x.q] || (m ? m[1] : '');
+  const label = ref.includes(' · ') ? ref.replace(' · ', ' · 풀이자료 ') : '풀이자료 ' + ref;
+  return esc(body) + (ref ? `<br><span class="ref">${esc(label)}</span>` : '');
 }
 
 function pick(i) {
